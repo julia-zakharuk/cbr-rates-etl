@@ -225,3 +225,5 @@ __marimo__/
 # Airflow
 logs/
 .env
+config/airflow.cfg
+.vscode/

@@ -1,3 +1,11 @@
+x-airflow-extras: &airflow-extras
+  environment:
+    AIRFLOW_CONN_WAREHOUSE_DB: postgresql://${WAREHOUSE_USER}:${WAREHOUSE_PASSWORD}@warehouse:5432/${WAREHOUSE_DB}
+    PYTHONPATH: /opt/airflow/src
+  volumes:
+    - ./src:/opt/airflow/src
+    - ./sql:/opt/airflow/sql
+
 services:
   warehouse:
     image: postgres:16
@@ -10,11 +18,17 @@ services:
     volumes:
       - warehouse-db-volume:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "${WAREHOUSE_USER}", "-d", "${WAREHOUSE_DB}"]
+      test: [ "CMD", "pg_isready", "-U", "${WAREHOUSE_USER}", "-d", "${WAREHOUSE_DB}" ]
       interval: 10s
       retries: 5
       start_period: 5s
     restart: always
+
+  airflow-worker:
+    <<: *airflow-extras
+
+  airflow-dag-processor:
+    <<: *airflow-extras
 
 volumes:
   warehouse-db-volume:
